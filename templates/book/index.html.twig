@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des livres{% endblock %}
+
+{% block body %}
+    <h1>Livres publiés</h1>
+
+    {% if message %}
+        <p>{{ message }}</p>
+    {% else %}
+        <p>Nombre de livres publiés : {{ publishedCount }}</p>
+        <p>Nombre de livres non publiés : {{ unpublishedCount }}</p>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Auteur</th>
+                    <th>Catégorie</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for book in books %}
+                <tr>
+                    <td>{{ book.title }}</td>
+                    <td>{{ book.author.name }}</td>
+                    <td>{{ book.category }}</td>
+                    <td>
+                        <a href="{{ path('book_show', {'id': book.id}) }}">Show</a>
+                        <a href="{{ path('book_edit', {'id': book.id}) }}">Edit</a>
+                        <form method="post" action="{{ path('book_delete', {'id': book.id}) }}" style="display: inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ book.id) }}">
+                            <button class="btn btn-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <a href="{{ path('book_new') }}">Ajouter un livre</a>
+{% endblock %}

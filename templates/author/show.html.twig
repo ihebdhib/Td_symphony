@@ -1,15 +1,25 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Author Show{% endblock %}
+{% block title %}Auteur{% endblock %}
 
 {% block body %}
-<h1>Author Name</h1>
-<table border="1" cellpadding="5" cellspacing="0">
-    <tr>
-        <th>Name</th>
-    </tr>
-    <tr>
-        <td>{{ name }}</td>
-    </tr>
-</table>
+    <h1>Nom de l'auteur : {{ name }}</h1>
+{% endblock %}
+
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block body %}
+    <h1>Détails du livre</h1>
+
+    <div>
+        <h3>{{ book.title }}</h3>
+        <p><strong>ISBN :</strong> {{ book.isbn }}</p>
+        <p><strong>Catégorie :</strong> {{ book.category }}</p>
+        <p><strong>Auteur :</strong> {{ book.author.name }}</p>
+        <p><strong>Publié :</strong> {{ book.published ? 'Oui' : 'Non' }}</p>
+    </div>
+
+    <a href="{{ path('book_index') }}">Retour à la liste</a>
 {% endblock %}

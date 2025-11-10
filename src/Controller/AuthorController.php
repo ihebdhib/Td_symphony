@@ -2,57 +2,100 @@
 
 namespace App\Controller;
 
+use App\Entity\Author;
+use App\Form\AuthorType;
+use App\Repository\AuthorRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
-final class AuthorController extends AbstractController
+#[Route('/author')]
+class AuthorController extends AbstractController
 {
-    #[Route('/author', name: 'app_author')]
-    public function index(): Response
+    #[Route('/', name: 'author_index', methods: ['GET'])]
+    public function index(AuthorRepository $authorRepository): Response
     {
         return $this->render('author/index.html.twig', [
-            'controller_name' => 'AuthorController',
-        ]);
-    }
-    #[Route('/author/show/{name}', name: 'show_author')]
-    public function showAuthor(string $name): Response
-    {
-        return $this->render('author/show.html.twig', [
-            'name' => $name,
+            'authors' => $authorRepository->findAll(),
         ]);
     }
 
-    #[Route('/author/list', name: 'list_authors')]
-    public function listAuthors(): Response
+    #[Route('/add-static', name: 'author_add_static', methods: ['GET'])]
+    public function addStatic(EntityManagerInterface $entityManager): Response
     {
-        $authors = [
-            ['id' => 1, 'picture' => '/images/Victor-Hugo.jpg', 'username' => 'Victor Hugo', 'email' => 'victor.hugo@gmail.com', 'nb_books' => 100],
-            ['id' => 2, 'picture' => '/images/william-shakespeare.jpg', 'username' => 'William Shakespeare', 'email' => 'william.shakespeare@gmail.com', 'nb_books' => 200],
-            ['id' => 3, 'picture' => '/images/Taha_Hussein.jpg', 'username' => 'Taha Hussein', 'email' => 'taha.hussein@gmail.com', 'nb_books' => 300],
-        ];
+        $author = new Author();
+        $author->setName('Auteur Statique');
+        $author->setNbBooks(0);  // Explicit pour clarté
+        $entityManager->persist($author);
+        $entityManager->flush();
 
-        return $this->render('author/list.html.twig', [
-            'authors' => $authors,
-        ]);
+        $this->addFlash('success', 'Auteur ajouté avec succès !');
+
+        return $this->redirectToRoute('author_index', [], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/author/details/{id}', name: 'author_details')]
-    public function authorDetails(int $id): Response
+    #[Route('/new', name: 'author_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-        $authors = [
-            1 => ['id' => 1, 'picture' => '/images/Victor-Hugo.jpg', 'username' => 'Victor Hugo', 'email' => 'victor.hugo@gmail.com', 'nb_books' => 100],
-            2 => ['id' => 2, 'picture' => '/images/william-shakespeare.jpg', 'username' => 'William Shakespeare', 'email' => 'william.shakespeare@gmail.com', 'nb_books' => 200],
-            3 => ['id' => 3, 'picture' => '/images/Taha_Hussein.jpg', 'username' => 'Taha Hussein', 'email' => 'taha.hussein@gmail.com', 'nb_books' => 300],
-        ];
+        $author = new Author();
+        $form = $this->createForm(AuthorType::class, $author);
+        $form->handleRequest($request);
 
-        if (!isset($authors[$id])) {
-            throw $this->createNotFoundException('Author not found');
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($author);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('author_index', [], Response::HTTP_SEE_OTHER);
         }
-        $author = $authors[$id];
 
-        return $this->render('author/showAuthor.html.twig', [
+        return $this->renderForm('author/new.html.twig', [
             'author' => $author,
+            'form' => $form,
         ]);
+    }
+
+    #[Route('/{id}/edit', name: 'author_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Author $author, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(AuthorType::class, $author);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            return $this->redirectToRoute('author_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->renderForm('author/edit.html.twig', [
+            'author' => $author,
+            'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}', name: 'author_delete', methods: ['POST'])]
+    public function delete(Request $request, Author $author, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$author->getId(), $request->request->get('_token'))) {
+            $entityManager->remove($author);
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('author_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/delete-empty', name: 'author_delete_empty', methods: ['GET'])]
+    public function deleteEmptyAuthors(AuthorRepository $authorRepository, EntityManagerInterface $entityManager): Response
+    {
+        $emptyAuthors = $authorRepository->findBy(['nbBooks' => 0]);
+        foreach ($emptyAuthors as $author) {
+            $entityManager->remove($author);
+        }
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Auteurs vides supprimés !');
+
+        return $this->redirectToRoute('author_index', [], Response::HTTP_SEE_OTHER);
     }
 }

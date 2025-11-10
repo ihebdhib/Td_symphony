@@ -1,22 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Author Details{% endblock %}
+{% block title %}Détails de l'auteur{% endblock %}
 
 {% block body %}
-<h1>Author Details</h1>
+    <h1>Détails de l'auteur</h1>
+    <img src="{{ author.picture }}" alt="{{ author.username }}" width="150"><br>
+    <strong>Nom :</strong> {{ author.username | upper }}<br>
+    <strong>Email :</strong> {{ author.email }}<br>
+    <strong>Nombre de livres :</strong> {{ author.nb_books }}<br><br>
 
-<table border="1" cellpadding="5" cellspacing="0">
-    <tr>
-        <th>Name</th>
-        <th>Picture</th>
-        <th>Email</th>
-        <th>Number of Books</th>
-    </tr>
-    <tr>
-        <td>{{ author.username }}</td>
-        <td><img src="{{ author.picture }}" alt="{{ author.username }}" style="max-width: 150px;"></td>
-        <td>{{ author.email }}</td>
-        <td>{{ author.nb_books }}</td>
-    </tr>
-</table>
+    <a href="{{ path('list_authors') }}">Retour à la liste</a>
 {% endblock %}

@@ -1,26 +1,43 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Authors List{% endblock %}
+{% block title %}Liste des auteurs{% endblock %}
 
 {% block body %}
-<h1>Authors List</h1>
+    <h1>Liste des auteurs</h1>
 
-{% if authors is not defined or authors is empty %}
-    <p>No authors found.</p>
-{% else %}
-    <p>Number of authors: {{ authors|length }}</p>
+ <table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Photo</th>
+        <th>Nom</th>
+        <th>Email</th>
+        <th>Nombre de livres</th>
+        <th>Détails</th>
+    </tr>
 
-    {% set total_books = 0 %}
-    <ul>
     {% for author in authors %}
-        {% set total_books = total_books + author.nb_books %}
-        <li>
-            <a href="{{ path('author_details', {'id': author.id}) }}">details</a>
-            {{ author.username|upper }}
-        </li>
+    <tr>
+        <td><img src="{{ author.picture }}" alt="{{ author.username }}" width="100"></td>
+        <td>{{ author.username | upper }}</td>
+        <td>{{ author.email }}</td>
+        <td>{{ author.nb_books }}</td>
+        <td>
+            <a href="{{ path('author_details', {'id': author.id}) }}">Details</a>
+        </td>
+    </tr>
     {% endfor %}
-    </ul>
+</table>
 
-    <p>Total number of books: {{ total_books }}</p>
+<p>Total des auteurs : {{ totalAuthors }}</p>
+<p>Total des livres : {{ totalBooks }}</p>
+
+    
+    {% if authors is defined and authors is not empty %}
+    {# Affiche la liste #}
+{% else %}
+    <p>Aucun auteur trouvé.</p>
 {% endif %}
+
 {% endblock %}
+
+
+
